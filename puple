@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>魔法班级管理系统 - 宠物领养乐园</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0f0e8 0%, #c8e0d4 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 主容器 */
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255,255,240,0.75);
+            border-radius: 48px;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 20px 24px 32px;
+            transition: all 0.2s;
+        }
+
+        /* 头部管理栏 */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            background: #fff9ef;
+            padding: 16px 24px;
+            border-radius: 60px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+        }
+        .title-area h1 {
+            font-size: 1.8rem;
+            color: #3b5e3b;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .title-area h1 span {
+            font-size: 2rem;
+        }
+        .sub {
+            color: #5a7c5a;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .stats-badge {
+            background: #2c5a2e;
+            padding: 8px 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .btn {
+            border: none;
+            background: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #4c8b4c;
+            color: white;
+            box-shadow: 0 4px 8px rgba(76,139,76,0.3);
+        }
+        .btn-primary:hover {
+            background: #3b6e3b;
+            transform: translateY(-2px);
+        }
+        .btn-warning {
+            background: #ffb347;
+            color: #2c2c2c;
+        }
+        .btn-warning:hover {
+            background: #ff9f1a;
+        }
+        .btn-danger {
+            background: #e07a5f;
+            color: white;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #8bac7e;
+            color: #3b5e3b;
+        }
+        .btn-outline:hover {
+            background: #eef3e9;
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.75rem;
+        }
+        /* 学生网格 */
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        /* 学生卡片 */
+        .student-card {
+            background: #fffff7;
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(180,210,160,0.5);
+        }
+        .student-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 28px rgba(0,0,0,0.12);
+        }
+        .card-header {
+            background: #f1efe0;
+            padding: 16px 18px 12px;
+            border-bottom: 2px solid #d9e0c5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .student-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: none;
+            border: none;
+            width: auto;
+            padding: 4px 8px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: #2d3e2b;
+        }
+        .student-name:hover {
+            background: #e9e5cf;
+        }
+        .student-id {
+            font-size: 0.7rem;
+            background: #cfddc2;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+        .pet-zone {
+            padding: 20px 18px;
+            background: #fefcf0;
+            min-height: 210px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .no-pet {
+            text-align: center;
+            color: #9aa97b;
+        }
+        .adopt-btn {
+            background: #b0cf9e;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .adopt-btn:hover {
+            background: #99bb84;
+            transform: scale(1.02);
+        }
+        .pet-detail {
+            width: 100%;
+            text-align: center;
+        }
+        .pet-emoji {
+            font-size: 3.2rem;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+        }
+        .pet-type {
+            font-weight: bold;
+            background: #e6efdb;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        .stat-bar {
+            margin: 12px 0 6px;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+        }
+        .progress {
+            background: #e2e4cf;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+            margin: 4px 0;
+        }
+        .progress-fill {
+            background: #6fbf4c;
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+        }
+        .progress-fill.happiness {
+            background: #f4b942;
+        }
+        .pet-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 16px 0 8px;
+            flex-wrap: wrap;
+        }
+        .icon-btn {
+            background: #ece6d5;
+            border: none;
+            border-radius: 36px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .icon-btn.danger {
+            background: #ffe0cf;
+            color: #b45a3b;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: #f9f6ea;
+            padding: 10px 18px;
+            border-top: 1px solid #e2e6d4;
+        }
+        .delete-student {
+            background: none;
+            border: none;
+            font-size: 0.7rem;
+            color: #aa7c6c;
+            cursor: pointer;
+        }
+        .modal-mask {
+            position: fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(3px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 48px;
+            padding: 26px 30px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+        }
+        .pet-choices {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .pet-choice-item {
+            background: #f0f2e6;
+            border-radius: 60px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-weight: bold;
+        }
+        .pet-choice-item:hover {
+            background: #cbdbb5;
+            transform: scale(1.02);
+        }
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #5f7355;
+        }
+        @media (max-width: 720px) {
+            .students-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: start; gap: 12px;}
+        }
+        button {
+            user-select: none;
+        }
+        .warning-text {
+            color: #c16643;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="header">
+        <div class="title-area">
+            <h1><span>🐣🌿</span> 宠物班级 · 领养乐园</h1>
+            <div class="sub">每位同学都有一只专属小萌宠 | 喂养 + 玩耍 快乐成长</div>
+        </div>
+        <div class="toolbar">
+            <div class="stats-badge" id="studentCountDisplay">👩‍🎓 学生: 0</div>
+            <button class="btn btn-outline" id="batchFeedBtn">🍎 集体喂食</button>
+            <button class="btn btn-outline" id="batchPlayBtn">🎈 集体玩耍</button>
+            <button class="btn btn-warning" id="dailyUpdateBtn">🌙 过一天 (状态微降)</button>
+            <button class="btn btn-primary" id="resetClassBtn">🏫 重置班级 (50人)</button>
+            <button class="btn btn-outline" id="addStudentBtn">➕ 添加学生</button>
+        </div>
+    </div>
+
+    <div class="students-grid" id="studentsGrid"></div>
+    <footer>✨ 点击学生姓名可编辑 · 每位同学都可领养/更换宠物 · 喂食/玩耍提升状态 ✨</footer>
+</div>
+
+<!-- 全局宠物选择模态框 -->
+<div id="petModal" style="display:none;" class="modal-mask">
+    <div class="modal-box">
+        <h3>🐕 挑选你的小伙伴 🐈</h3>
+        <div class="pet-choices" id="petOptionsContainer"></div>
+        <button class="btn btn-outline" id="closeModalBtn">取消</button>
+    </div>
+</div>
+
+<script>
+    // ---------- 可爱动物库 ----------
+    const PET_TYPES = [
+        { type: "小猫", emoji: "🐱", baseHunger: 75, baseHappiness: 80 },
+        { type: "小狗", emoji: "🐶", baseHunger: 80, baseHappiness: 85 },
+        { type: "小兔", emoji: "🐰", baseHunger: 70, baseHappiness: 75 },
+        { type: "仓鼠", emoji: "🐹", baseHunger: 65, baseHappiness: 70 },
+        { type: "乌龟", emoji: "🐢", baseHunger: 60, baseHappiness: 65 },
+        { type: "鹦鹉", emoji: "🦜", baseHunger: 70, baseHappiness: 90 },
+        { type: "小鹿", emoji: "🦌", baseHunger: 75, baseHappiness: 80 },
+        { type: "熊猫", emoji: "🐼", baseHunger: 80, baseHappiness: 85 }
+    ];
+
+    // 全局学生数组
+    let students = [];
+    let nextId = 1;
+
+    // 模态框状态
+    let pendingAdoptStudentId = null;
+    let modalCallback = null;
+
+    // ---------- 辅助函数 ----------
+    function saveToLocalStorage() {
+        localStorage.setItem('magic_class_pets', JSON.stringify(students));
+    }
+
+    function loadFromLocalStorage() {
+        const saved = localStorage.getItem('magic_class_pets');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    students = parsed;
+                    // 确保每个宠物对象包含完整字段，并且更新nextId
+                    let maxId = 0;
+                    students.forEach(s => {
+                        if (s.id > maxId) maxId = s.id;
+                        if (s.pet && typeof s.pet === 'object') {
+                            // 确保数值字段存在
+                            if (s.pet.hunger === undefined) s.pet.hunger = 75;
+                            if (s.pet.happiness === undefined) s.pet.happiness = 75;
+                            if (!s.pet.emoji) {
+                                const found = PET_TYPES.find(p => p.type === s.pet.type);
+                                s.pet.emoji = found ? found.emoji : "🐣";
+                            }
+                        }
+                    });
+                    nextId = maxId + 1;
+                    return true;
+                }
+            } catch(e) { console.warn(e); }
+        }
+        return false;
+    }
+
+    // 生成默认50名学生 (学生1~学生50)
+    function generateDefaultStudents() {
+        const defaultStudents = [];
+        for (let i = 1; i <= 50; i++) {
+            defaultStudents.push({
+                id: i,
+                name: `学生${i}`,
+                pet: null,   // 未领养
+            });
+        }
+        nextId = 51;
+        return defaultStudents;
+    }
+
+    // 初始化或重置班级 (强制50人，清空所有宠物)
+    function resetClassToFifty() {
+        students = generateDefaultStudents();
+        saveToLocalStorage();
+        renderStudentsGrid();
+    }
+
+    // 新建宠物对象
+    function createPetObject(petTypeObj) {
+        return {
+            type: petTypeObj.type,
+            emoji: petTypeObj.emoji,
+            hunger: petTypeObj.baseHunger,
+            happiness: petTypeObj.baseHappiness,
+        };
+    }
+
+    // 领养/更换宠物 (学生id，宠物类型对象)
+    function adoptPetForStudent(studentId, petTypeObj) {
+        const student = students.find(s => s.id === studentId);
+        if (!student) return false;
+        const newPet = createPetObject(petTypeObj);
+        student.pet = newPet;
+        saveToLocalStorage();
+        renderStudentsGrid();
+        return true;
+    }
+
+    // 放生宠物
+    function releasePet(studentId) {
+        const student = students.find(s => s.id === studentId);
+        if (student && student.pet) {
+            student.pet = null;
+            saveToLocalStorage();
+            renderStudentsGrid();
+        }
+    }
+
+    // 喂食 (增加饥饿值，上限100)
+    function feedPet(studentId) {
+        const student = students.find(s => s.id === studentId);
+        if (student && student.pet) {
+            let newHunger = Math.min(100, student.pet.hunger + 12);
+            student.pet.hunger = newHunger;
+            saveToLocalStorage();
+            renderStudentsGrid();
+        }
+    }
+
+    // 玩耍 (增加快乐值)
+    function playWithPet(studentId) {
+        const student = students.find(s => s.id === studentId);
+        if (student && student.pet) {
+            let newHappiness = Math.min(100, student.pet.happiness + 12);
+            student.pet.happiness = newHappiness;
+            saveToLocalStorage();
+            renderStudentsGrid();
+        }
+    }
+
+    // 批量喂食所有已领养宠物
+    function batchFeedAll() {
+        let changed = false;
+        students.forEach(s => {
+            if (s.pet) {
+                s.pet.hunger = Math.min(100, s.pet.hunger + 8);
+                changed = true;
+            }
+        });
+        if (changed) {
+            saveToLocalStorage();
+            renderStudentsGrid();
+        } else {
+            alert("😢 还没有任何学生领养宠物～ 先领养一只再集体喂食吧！");
+        }
+    }
+
+    function batchPlayAll() {
+        let changed = false;
+        students.forEach(s => {
+            if (s.pet) {
+                s.pet.happiness = Math.min(100, s.pet.happiness + 8);
+                changed = true;
+            }
+        });
+        if (changed) {
+            saveToLocalStorage();
+            renderStudentsGrid();
+        } else {
+            alert("🎈 还没有小动物可以玩耍，快去领养！");
+        }
+    }
+
+    // 模拟一天过去：减少饥饿值（减饱腹感）及快乐值小幅降低
+    function dayPass() {
+        let anyPet = false;
+        students.forEach(s => {
+            if (s.pet) {
+                anyPet = true;
+                s.pet.hunger = Math.max(0, s.pet.hunger - 6);
+                s.pet.happiness = Math.max(0, s.pet.happiness - 4);
+                // 确保不溢出下限
+            }
+        });
+        if (anyPet) {
+            saveToLocalStorage();
+            renderStudentsGrid();
+        } else {
+            alert("💤 没有宠物，一天平静地过去了... 先领养吧~");
+        }
+    }
+
+    // 编辑学生姓名
+    function editStudentName(studentId) {
+        const student = students.find(s => s.id === studentId);
+        if (!student) return;
+        const newName = prompt("✏️ 修改学生姓名:", student.name);
+        if (newName && newName.trim().length > 0) {
+            student.name = newName.trim().substring(0, 12);
+            saveToLocalStorage();
+            renderStudentsGrid();
+        } else if (newName !== null && newName.trim() === "") {
+            alert("姓名不能为空");
+        }
+    }
+
+    // 删除学生 (会减少总人数，但保留班级整体功能，重置可恢复50人)
+    function deleteStudent(studentId) {
+        if (students.length <= 1) {
+            alert("班级至少需要一名学生，可以使用重置班级功能恢复50人。");
+            return;
+        }
+        const idx = students.findIndex(s => s.id === studentId);
+        if (idx !== -1) {
+            students.splice(idx, 1);
+            saveToLocalStorage();
+            renderStudentsGrid();
+        }
+    }
+
+    // 添加学生 (增加班级成员)
+    function addStudent() {
+        const newId = nextId++;
+        const newName = `新同学${newId}`;
+        students.push({
+            id: newId,
+            name: newName,
+            pet: null,
+        });
+        saveToLocalStorage();
+        renderStudentsGrid();
+    }
+
+    // ---------- 模态框显示宠物选择 ----------
+    function showAdoptModal(studentId) {
+        pendingAdoptStudentId = studentId;
+        const modal = document.getElementById('petModal');
+        const container = document.getElementById('petOptionsContainer');
+        container.innerHTML = '';
+        PET_TYPES.forEach(pet => {
+            const petDiv = document.createElement('div');
+            petDiv.className = 'pet-choice-item';
+            petDiv.innerHTML = `${pet.emoji} ${pet.type}`;
+            petDiv.addEventListener('click', () => {
+                // 执行领养
+                adoptPetForStudent(studentId, pet);
+                closeModal();
+            });
+            container.appendChild(petDiv);
+        });
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('petModal');
+        modal.style.display = 'none';
+        pendingAdoptStudentId = null;
+    }
+
+    // 渲染学生网格 (核心UI)
+    function renderStudentsGrid() {
+        const grid = document.getElementById('studentsGrid');
+        if (!grid) return;
+        const studentCountSpan = document.getElementById('studentCountDisplay');
+        if (studentCountSpan) studentCountSpan.innerText = `👩‍🎓 学生: ${students.length}`;
+        
+        if (students.length === 0) {
+            grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:50px;">✨ 班级空空如也，点击"重置班级"或"添加学生" ✨</div>`;
+            return;
+        }
+
+        let html = '';
+        for (let student of students) {
+            const hasPet = student.pet !== null;
+            const pet = student.pet;
+            // 宠物区域显示
+            let petContent = '';
+            if (!hasPet) {
+                petContent = `
+                    <div class="no-pet">
+                        <div style="font-size: 3rem;">🥚</div>
+                        <div style="margin: 8px 0;">还没有小伙伴～</div>
+                        <button class="adopt-btn" data-adopt="${student.id}">✨ 领养宠物 ✨</button>
+                    </div>
+                `;
+            } else {
+                const hungerPercent = pet.hunger;
+                const happinessPercent = pet.happiness;
+                petContent = `
+                    <div class="pet-detail">
+                        <div class="pet-emoji">${pet.emoji || '🐾'}</div>
+                        <div class="pet-type">${pet.type}</div>
+                        <div class="stat-bar">
+                            <div class="stat-label">🍗 饱腹感 <span>${pet.hunger}%</span></div>
+                            <div class="progress"><div class="progress-fill" style="width: ${hungerPercent}%;"></div></div>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-label">🎉 快乐值 <span>${pet.happiness}%</span></div>
+                            <div class="progress"><div class="progress-fill happiness" style="width: ${happinessPercent}%;"></div></div>
+                        </div>
+                        <div class="pet-actions">
+                            <button class="icon-btn" data-feed="${student.id}">🍎 喂食</button>
+                            <button class="icon-btn" data-play="${student.id}">🎈 玩耍</button>
+                            <button class="icon-btn danger" data-release="${student.id}">🍃 放生</button>
+                            <button class="icon-btn" data-change-pet="${student.id}">🔄 换宠物</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="student-card" data-student-id="${student.id}">
+                    <div class="card-header">
+                        <div class="student-name" data-edit-name="${student.id}" title="点击修改姓名">${escapeHtml(student.name)}</div>
+                        <div class="student-id">#${student.id}</div>
+                    </div>
+                    <div class="pet-zone">
+                        ${petContent}
+                    </div>
+                    <div class="card-footer">
+                        <button class="delete-student" data-delete="${student.id}" title="删除学生">🗑️ 删除学生</button>
+                    </div>
+                </div>
+            `;
+        }
+        grid.innerHTML = html;
+
+        // 绑定事件 (事件委托避免重复监听)
+        grid.querySelectorAll('[data-adopt]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const studentId = parseInt(btn.getAttribute('data-adopt'));
+                showAdoptModal(studentId);
+            });
+        });
+        grid.querySelectorAll('[data-feed]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sid = parseInt(btn.getAttribute('data-feed'));
+                feedPet(sid);
+            });
+        });
+        grid.querySelectorAll('[data-play]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sid = parseInt(btn.getAttribute('data-play'));
+                playWithPet(sid);
+            });
+        });
+        grid.querySelectorAll('[data-release]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sid = parseInt(btn.getAttribute('data-release'));
+                if (confirm('确定要放生这只小动物吗？它可以回归大自然…… 以后可以重新领养。')) {
+                    releasePet(sid);
+                }
+            });
+        });
+        grid.querySelectorAll('[data-change-pet]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sid = parseInt(btn.getAttribute('data-change-pet'));
+                showAdoptModal(sid);
+            });
+        });
+        grid.querySelectorAll('[data-edit-name]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sid = parseInt(el.getAttribute('data-edit-name'));
+                editStudentName(sid);
+            });
+        });
+        grid.querySelectorAll('[data-delete]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sid = parseInt(btn.getAttribute('data-delete'));
+                if (confirm(`确定将学生「${students.find(s=>s.id===sid)?.name}」从班级移除吗？`)) {
+                    deleteStudent(sid);
+                }
+            });
+        });
+    }
+
+    // 简单防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // ---------- 页面初始化 ----------
+    function init() {
+        // 优先加载本地存储
+        const loaded = loadFromLocalStorage();
+        if (!loaded || students.length === 0) {
+            students = generateDefaultStudents();
+            saveToLocalStorage();
+        }
+        // 校验当前学生数量如果不是50，无伤大雅，但保持重置功能可恢复50
+        renderStudentsGrid();
+
+        // 绑定全局按钮
+        document.getElementById('batchFeedBtn').addEventListener('click', batchFeedAll);
+        document.getElementById('batchPlayBtn').addEventListener('click', batchPlayAll);
+        document.getElementById('dailyUpdateBtn').addEventListener('click', dayPass);
+        document.getElementById('resetClassBtn').addEventListener('click', () => {
+            if (confirm('重置班级会恢复到初始50名学生，所有宠物及状态将清空。确定吗？')) {
+                resetClassToFifty();
+            }
+        });
+        document.getElementById('addStudentBtn').addEventListener('click', addStudent);
+        const modal = document.getElementById('petModal');
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+    }
+
+    // 启动
+    init();
+</script>
+</body>
+</html>
